@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/mattn/go-colorable v0.1.16
-	golang.org/x/text v0.43.0
+	golang.org/x/text v0.44.0
 )
 
 require (
