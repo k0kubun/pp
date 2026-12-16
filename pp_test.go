@@ -2,6 +2,8 @@ package pp
 
 import (
 	"bytes"
+	"fmt"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -85,6 +87,49 @@ func TestWithLineInfoBackwardsCompatible(t *testing.T) {
 	}
 
 	ResetDefaultOutput()
+}
+
+func TestIndexedFormatsWithLineInfo(t *testing.T) {
+	printer := New()
+	printer.SetColoringEnabled(false)
+	const format = "%[2]s %[1]s %[2]s %%"
+	const body = "22 11 22 %"
+	if got := printer.Sprintf(format, 11, 22); got != body {
+		t.Errorf("Sprintf() without line info = %q, want %q", got, body)
+	}
+
+	printer.WithLineInfo = true
+
+	_, file, line, _ := runtime.Caller(0)
+	got := printer.Sprintf(format, 11, 22)
+	want := fmt.Sprintf("%s:%d\n%s", file, line+1, body)
+	if got != want {
+		t.Errorf("Sprintf() = %q, want %q", got, want)
+	}
+
+	var output bytes.Buffer
+	printer.SetOutput(&output)
+	_, _, line, _ = runtime.Caller(0)
+	n, err := printer.Printf(format, 11, 22)
+	want = fmt.Sprintf("%s:%d\n%s", file, line+1, body)
+	if got := output.String(); err != nil || n != len(want) || got != want {
+		t.Errorf("Printf() wrote %q (%d bytes, error %v), want %q", got, n, err, want)
+	}
+
+	output.Reset()
+	_, _, line, _ = runtime.Caller(0)
+	n, err = printer.Fprintf(&output, format, 11, 22)
+	want = fmt.Sprintf("%s:%d\n%s", file, line+1, body)
+	if got := output.String(); err != nil || n != len(want) || got != want {
+		t.Errorf("Fprintf() wrote %q (%d bytes, error %v), want %q", got, n, err, want)
+	}
+
+	_, _, line, _ = runtime.Caller(0)
+	got = printer.Errorf(format, 11, 22).Error()
+	want = fmt.Sprintf("%s:%d\n%s", file, line+1, body)
+	if got != want {
+		t.Errorf("Errorf() = %q, want %q", got, want)
+	}
 }
 
 func TestStructPrintingWithTags(t *testing.T) {

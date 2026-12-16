@@ -73,12 +73,11 @@ func newPrettyPrinter(callerLevel int) *PrettyPrinter {
 	}
 }
 
-// adjustFormat adjust format, if print line.
-func adjustFormat(format string, withLine bool) string {
+func adjustFormat(format string, args []interface{}, withLine bool) (string, []interface{}) {
 	if withLine {
-		format = "%s" + format
+		return "%s%s", []interface{}{args[0], fmt.Sprintf(format, args[1:]...)}
 	}
-	return format
+	return format, args
 }
 
 // Print prints given arguments.
@@ -89,7 +88,8 @@ func (pp *PrettyPrinter) Print(a ...interface{}) (n int, err error) {
 // Printf prints a given format.
 func (pp *PrettyPrinter) Printf(format string, a ...interface{}) (n int, err error) {
 	args, withLine := pp.formatAllWithLineFlag(a)
-	return fmt.Fprintf(pp.out, adjustFormat(format, withLine), args...)
+	format, args = adjustFormat(format, args, withLine)
+	return fmt.Fprintf(pp.out, format, args...)
 }
 
 // Println prints given arguments with newline.
@@ -105,7 +105,8 @@ func (pp *PrettyPrinter) Sprint(a ...interface{}) string {
 // Sprintf formats with pretty print and returns the result as string.
 func (pp *PrettyPrinter) Sprintf(format string, a ...interface{}) string {
 	args, withLine := pp.formatAllWithLineFlag(a)
-	return fmt.Sprintf(adjustFormat(format, withLine), args...)
+	format, args = adjustFormat(format, args, withLine)
+	return fmt.Sprintf(format, args...)
 }
 
 // Sprintln formats given arguments with newline and returns the result as string.
@@ -121,7 +122,8 @@ func (pp *PrettyPrinter) Fprint(w io.Writer, a ...interface{}) (n int, err error
 // Fprintf prints format to a given writer.
 func (pp *PrettyPrinter) Fprintf(w io.Writer, format string, a ...interface{}) (n int, err error) {
 	args, withLine := pp.formatAllWithLineFlag(a)
-	return fmt.Fprintf(w, adjustFormat(format, withLine), args...)
+	format, args = adjustFormat(format, args, withLine)
+	return fmt.Fprintf(w, format, args...)
 }
 
 // Fprintln prints given arguments to a given writer with newline.
@@ -132,7 +134,8 @@ func (pp *PrettyPrinter) Fprintln(w io.Writer, a ...interface{}) (n int, err err
 // Errorf formats given arguments and returns it as error type.
 func (pp *PrettyPrinter) Errorf(format string, a ...interface{}) error {
 	args, withLine := pp.formatAllWithLineFlag(a)
-	return errors.New(fmt.Sprintf(adjustFormat(format, withLine), args...))
+	format, args = adjustFormat(format, args, withLine)
+	return errors.New(fmt.Sprintf(format, args...))
 }
 
 // Fatal prints given arguments and finishes execution with exit status 1.
@@ -144,7 +147,8 @@ func (pp *PrettyPrinter) Fatal(a ...interface{}) {
 // Fatalf prints a given format and finishes execution with exit status 1.
 func (pp *PrettyPrinter) Fatalf(format string, a ...interface{}) {
 	args, withLine := pp.formatAllWithLineFlag(a)
-	fmt.Fprintf(pp.out, adjustFormat(format, withLine), args...)
+	format, args = adjustFormat(format, args, withLine)
+	fmt.Fprintf(pp.out, format, args...)
 	os.Exit(1)
 }
 
