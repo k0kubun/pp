@@ -1,6 +1,17 @@
 # Changelog
 
-## [v3.5.4](https://github.com/k0kubun/pp/tree/v3.5.4)
+## [v3.5.5](https://github.com/k0kubun/pp/tree/v3.5.5)
+
+[Full Changelog](https://github.com/k0kubun/pp/compare/v3.5.4...v3.5.5)
+
+**Merged pull requests:**
+
+- fix: preserve indexed format arguments with line info [\#123](https://github.com/k0kubun/pp/pull/123) ([JohnAdib](https://github.com/JohnAdib))
+- Bump golang.org/x/text from 0.43.0 to 0.44.0 [\#122](https://github.com/k0kubun/pp/pull/122) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Bump github.com/mattn/go-colorable from 0.1.15 to 0.1.16 [\#121](https://github.com/k0kubun/pp/pull/121) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Bump golang.org/x/text from 0.42.0 to 0.43.0 [\#120](https://github.com/k0kubun/pp/pull/120) ([dependabot[bot]](https://github.com/apps/dependabot))
+
+## [v3.5.4](https://github.com/k0kubun/pp/tree/v3.5.4) (2026-10-21)
 
 [Full Changelog](https://github.com/k0kubun/pp/compare/v3.5.3...v3.5.4)
 
