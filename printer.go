@@ -43,7 +43,7 @@ func newPrinter(object interface{}, currentScheme *ColorScheme, maxDepth int, co
 		depth:              0,
 		maxDepth:           maxDepth,
 		value:              reflect.ValueOf(object),
-		visited:            map[uintptr]bool{},
+		visited:            map[referenceKey]bool{},
 		currentScheme:      currentScheme,
 		coloringEnabled:    coloringEnabled,
 		decimalUint:        decimalUint,
@@ -59,13 +59,21 @@ func newPrinter(object interface{}, currentScheme *ColorScheme, maxDepth int, co
 	return printer
 }
 
+// A pointer alone does not distinguish fields at offset zero or slice views
+// that start at the same address but expose different elements.
+type referenceKey struct {
+	typ    reflect.Type
+	ptr    uintptr
+	length int
+}
+
 type printer struct {
 	*bytes.Buffer
 	tw                 *tabwriter.Writer
 	depth              int
 	maxDepth           int
 	value              reflect.Value
-	visited            map[uintptr]bool
+	visited            map[referenceKey]bool
 	currentScheme      *ColorScheme
 	coloringEnabled    bool
 	decimalUint        bool
@@ -194,11 +202,10 @@ func (p *printer) printMap() {
 		return
 	}
 
-	if p.visited[p.value.Pointer()] {
+	if p.visitReference() {
 		p.printf("%s{...}", p.typeString())
 		return
 	}
-	p.visited[p.value.Pointer()] = true
 
 	if PrintMapTypes {
 		p.printf("%s{\n", p.typeString())
@@ -313,13 +320,10 @@ func (p *printer) printSlice() {
 		return
 	}
 
-	if p.value.Kind() == reflect.Slice {
-		if p.visited[p.value.Pointer()] {
-			// Stop travarsing cyclic reference
-			p.printf("%s{...}", p.typeString())
-			return
-		}
-		p.visited[p.value.Pointer()] = true
+	if p.value.Kind() == reflect.Slice && p.visitReference() {
+		// Stop traversing a cyclic reference.
+		p.printf("%s{...}", p.typeString())
+		return
 	}
 
 	// Fold a large buffer
@@ -381,20 +385,32 @@ func (p *printer) printInterface() {
 }
 
 func (p *printer) printPtr() {
-	if p.visited[p.value.Pointer()] {
+	if p.visitReference() {
 		p.printf("&%s{...}", p.elemTypeString())
 		return
 	}
-	if p.value.Pointer() != 0 {
-		p.visited[p.value.Pointer()] = true
-	}
-
 	if p.value.Elem().IsValid() {
 		p.print("&")
 		p.renderValue(p.value.Elem())
 	} else {
 		p.printf("(%s)(%s)", p.typeString(), p.nil())
 	}
+}
+
+// visitReference records a reference and reports whether it was already visited.
+func (p *printer) visitReference() bool {
+	key := referenceKey{typ: p.value.Type(), ptr: p.value.Pointer()}
+	if key.ptr == 0 {
+		return false
+	}
+	if p.value.Kind() == reflect.Slice {
+		key.length = p.value.Len()
+	}
+	if p.visited[key] {
+		return true
+	}
+	p.visited[key] = true
+	return false
 }
 
 func (p *printer) pointerAddr() string {
