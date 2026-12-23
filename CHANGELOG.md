@@ -1,6 +1,14 @@
 # Changelog
 
-## [v3.5.5](https://github.com/k0kubun/pp/tree/v3.5.5)
+## [v3.5.6](https://github.com/k0kubun/pp/tree/v3.5.6)
+
+[Full Changelog](https://github.com/k0kubun/pp/compare/v3.5.5...v3.5.6)
+
+**Merged pull requests:**
+
+- fix: distinguish overlapping references in pretty printing [\#124](https://github.com/k0kubun/pp/pull/124) ([JohnAdib](https://github.com/JohnAdib))
+
+## [v3.5.5](https://github.com/k0kubun/pp/tree/v3.5.5) (2026-12-16)
 
 [Full Changelog](https://github.com/k0kubun/pp/compare/v3.5.4...v3.5.5)
 
