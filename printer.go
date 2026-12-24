@@ -435,7 +435,7 @@ func (p *printer) colorizeType(t string) string {
 
 	if arrayTypeRegexp.MatchString(t) {
 		num := arrayLengthRegexp.FindString(t)
-		prefix = fmt.Sprintf("[%s]", p.colorize(num, p.currentScheme.ObjectLength))
+		prefix += fmt.Sprintf("[%s]", p.colorize(num, p.currentScheme.ObjectLength))
 		t = t[2+len(num):]
 	}
 
