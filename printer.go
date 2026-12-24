@@ -197,6 +197,10 @@ func (p *printer) printString() {
 }
 
 func (p *printer) printMap() {
+	if p.value.IsNil() {
+		p.printf("%s(%s)", p.typeString(), p.nil())
+		return
+	}
 	if p.value.Len() == 0 {
 		p.printf("%s{}", p.typeString())
 		return

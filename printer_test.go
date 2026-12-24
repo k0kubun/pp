@@ -69,6 +69,7 @@ type Circular struct {
 
 var c Circular = Circular{}
 var nilSlice []int
+var nilMap map[int]int
 
 func init() {
 	c.C = &c
@@ -78,6 +79,8 @@ var (
 	testCases = []testCase{
 		{nil, "[cyan][bold]nil"},
 		{nilSlice, "[][green]int[reset]([cyan][bold]nil[reset])"},
+		{nilMap, "[green]map[int]int[reset]([cyan][bold]nil[reset])"},
+		{map[int]int{}, "[green]map[int]int[reset]{}"},
 		{true, "[cyan][bold]true"},
 		{false, "[cyan][bold]false"},
 		{int(4), "[blue][bold]4"},
@@ -220,6 +223,24 @@ var (
 
 func TestFormat(t *testing.T) {
 	processTestCases(t, Default, testCases)
+}
+
+func TestNilMapInsideStruct(t *testing.T) {
+	type holder struct {
+		NilMap   map[string]int
+		EmptyMap map[string]int
+	}
+
+	printer := New()
+	printer.SetColoringEnabled(false)
+	got := printer.Sprint(holder{EmptyMap: map[string]int{}})
+	want := "pp.holder{\n" +
+		"  NilMap:   map[string]int(nil),\n" +
+		"  EmptyMap: map[string]int{},\n" +
+		"}"
+	if got != want {
+		t.Errorf("Sprint() =\n%s\nwant\n%s", got, want)
+	}
 }
 
 func TestNestedRenderingPreservesAlignmentAndEscapesTabs(t *testing.T) {
