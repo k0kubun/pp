@@ -176,6 +176,16 @@ var (
 			`,
 		},
 		{
+			[][2]int{{1, 2}}, `
+			[][[blue]2[reset]][green]int[reset]{
+			  [[blue]2[reset]][green]int[reset]{
+			    [blue][bold]1[reset],
+			    [blue][bold]2[reset],
+			  },
+			}
+			`,
+		},
+		{
 			map[string]interface{}{"foo": 10, "bar": map[int]int{20: 30}}, `
 			[green]map[string]interface {}[reset]{
 			  [red][bold]"[reset][red]bar[reset][red][bold]"[reset]: [green]map[int]int[reset]{
