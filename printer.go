@@ -304,6 +304,11 @@ func (p *printer) printStruct() {
 
 func (p *printer) printTime() {
 	tm := p.value.Interface().(time.Time)
+	location := tm.Location().String()
+	if location == "" {
+		// Times parsed with a numeric offset have a location without a name.
+		location = tm.Format("-0700")
+	}
 	p.printf(
 		"%s-%s-%s %s:%s:%s %s",
 		p.colorize(strconv.Itoa(tm.Year()), p.currentScheme.Time),
@@ -312,7 +317,7 @@ func (p *printer) printTime() {
 		p.colorize(fmt.Sprintf("%02d", tm.Hour()), p.currentScheme.Time),
 		p.colorize(fmt.Sprintf("%02d", tm.Minute()), p.currentScheme.Time),
 		p.colorize(fmt.Sprintf("%02d", tm.Second()), p.currentScheme.Time),
-		p.colorize(tm.Location().String(), p.currentScheme.Time),
+		p.colorize(location, p.currentScheme.Time),
 	)
 }
 

@@ -122,6 +122,14 @@ var (
 			"[blue][bold]2015[reset]-[blue][bold]02[reset]-[blue][bold]14[reset] [blue][bold]22[reset]:[blue][bold]15[reset]:[blue][bold]00[reset] [blue][bold]UTC[reset]",
 		},
 		{
+			time.Date(2015, time.February, 14, 22, 15, 0, 0, time.FixedZone("", 9*60*60)),
+			"[blue][bold]2015[reset]-[blue][bold]02[reset]-[blue][bold]14[reset] [blue][bold]22[reset]:[blue][bold]15[reset]:[blue][bold]00[reset] [blue][bold]+0900[reset]",
+		},
+		{
+			time.Date(2015, time.February, 14, 22, 15, 0, 0, time.FixedZone("", -(3*60*60+30*60))),
+			"[blue][bold]2015[reset]-[blue][bold]02[reset]-[blue][bold]14[reset] [blue][bold]22[reset]:[blue][bold]15[reset]:[blue][bold]00[reset] [blue][bold]-0330[reset]",
+		},
+		{
 			LargeBuffer{}, `
 			pp.[green]LargeBuffer[reset]{
 			  [yellow]Buf[reset]: [[blue]1025[reset]][green]uint8[reset]{...},
