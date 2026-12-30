@@ -206,10 +206,12 @@ func (p *printer) printMap() {
 		return
 	}
 
-	if p.visitReference() {
+	key, visited := p.visitReference()
+	if visited {
 		p.printf("%s{...}", p.typeString())
 		return
 	}
+	defer p.unvisitReference(key)
 
 	if PrintMapTypes {
 		p.printf("%s{\n", p.typeString())
@@ -324,10 +326,14 @@ func (p *printer) printSlice() {
 		return
 	}
 
-	if p.value.Kind() == reflect.Slice && p.visitReference() {
-		// Stop traversing a cyclic reference.
-		p.printf("%s{...}", p.typeString())
-		return
+	if p.value.Kind() == reflect.Slice {
+		key, visited := p.visitReference()
+		if visited {
+			// Stop traversing a cyclic reference.
+			p.printf("%s{...}", p.typeString())
+			return
+		}
+		defer p.unvisitReference(key)
 	}
 
 	// Fold a large buffer
@@ -389,10 +395,12 @@ func (p *printer) printInterface() {
 }
 
 func (p *printer) printPtr() {
-	if p.visitReference() {
+	key, visited := p.visitReference()
+	if visited {
 		p.printf("&%s{...}", p.elemTypeString())
 		return
 	}
+	defer p.unvisitReference(key)
 	if p.value.Elem().IsValid() {
 		p.print("&")
 		p.renderValue(p.value.Elem())
@@ -401,20 +409,28 @@ func (p *printer) printPtr() {
 	}
 }
 
-// visitReference records a reference and reports whether it was already visited.
-func (p *printer) visitReference() bool {
+// visitReference records a reference that is currently being rendered and
+// reports whether it is already an ancestor of itself, i.e. part of a cycle.
+// Callers must pass the returned key to unvisitReference once rendering of
+// the value finishes, so that a shared but non-cyclic reference is printed
+// in full at each occurrence instead of being folded after the first.
+func (p *printer) visitReference() (referenceKey, bool) {
 	key := referenceKey{typ: p.value.Type(), ptr: p.value.Pointer()}
 	if key.ptr == 0 {
-		return false
+		return key, false
 	}
 	if p.value.Kind() == reflect.Slice {
 		key.length = p.value.Len()
 	}
 	if p.visited[key] {
-		return true
+		return key, true
 	}
 	p.visited[key] = true
-	return false
+	return key, false
+}
+
+func (p *printer) unvisitReference(key referenceKey) {
+	delete(p.visited, key)
 }
 
 func (p *printer) pointerAddr() string {

@@ -36,3 +36,26 @@ func TestPrintOverlappingReferences(t *testing.T) {
 		t.Errorf("recursive slice was not folded: %s", got)
 	}
 }
+
+func TestPrintSharedReferences(t *testing.T) {
+	printer := New()
+	printer.SetColoringEnabled(false)
+
+	shared := &struct{ Value int }{Value: 42}
+	got := printer.Sprint([]any{shared, shared})
+	if strings.Contains(got, "{...}") || strings.Count(got, "42") != 2 {
+		t.Errorf("shared pointer was folded on second use: %s", got)
+	}
+
+	m := map[string]int{"answer": 42}
+	got = printer.Sprint([]any{m, m})
+	if strings.Contains(got, "{...}") || strings.Count(got, "42") != 2 {
+		t.Errorf("shared map was folded on second use: %s", got)
+	}
+
+	s := []int{42}
+	got = printer.Sprint([]any{s, s})
+	if strings.Contains(got, "{...}") || strings.Count(got, "42") != 2 {
+		t.Errorf("shared slice was folded on second use: %s", got)
+	}
+}
