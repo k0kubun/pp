@@ -1,6 +1,16 @@
 # Changelog
 
-## [v3.5.6](https://github.com/k0kubun/pp/tree/v3.5.6)
+## [v3.5.7](https://github.com/k0kubun/pp/tree/v3.5.7)
+
+[Full Changelog](https://github.com/k0kubun/pp/compare/v3.5.6...v3.5.7)
+
+**Merged pull requests:**
+
+- fix: print shared non-cyclic references in full at each occurrence [\#127](https://github.com/k0kubun/pp/pull/127) ([baimocn](https://github.com/baimocn))
+- Print nil maps as type\(nil\) [\#126](https://github.com/k0kubun/pp/pull/126) ([jusbenny0](https://github.com/jusbenny0))
+- fix: keep the slice prefix when printing slices of arrays [\#125](https://github.com/k0kubun/pp/pull/125) ([thekuddlekoala](https://github.com/thekuddlekoala))
+
+## [v3.5.6](https://github.com/k0kubun/pp/tree/v3.5.6) (2026-12-23)
 
 [Full Changelog](https://github.com/k0kubun/pp/compare/v3.5.5...v3.5.6)
 
