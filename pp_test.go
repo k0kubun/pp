@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"math"
 	"runtime"
 	"strings"
 	"testing"
@@ -305,6 +306,25 @@ func TestStructPrintingWithOmitEmpty(t *testing.T) {
 		})
 	}
 
+}
+
+func TestOmitEmptyNegativeZero(t *testing.T) {
+	type Sample struct {
+		Offset float64
+		Gain   complex128 `pp:",omitempty"`
+	}
+	negZero := math.Copysign(0, -1)
+	pp := New()
+	pp.SetColoringEnabled(false)
+
+	got := pp.Sprint(Sample{Offset: 1, Gain: complex(0, negZero)})
+	if want := "pp.Sample{\n  Offset: 1.000000,\n}"; got != want {
+		t.Errorf("with omitempty tag: got %q, want %q", got, want)
+	}
+	pp.SetOmitEmpty(true)
+	if got, want := pp.Sprint(Sample{Offset: negZero}), "pp.Sample{}"; got != want {
+		t.Errorf("with SetOmitEmpty: got %q, want %q", got, want)
+	}
 }
 
 func TestLineInfoPointsAtCaller(t *testing.T) {
