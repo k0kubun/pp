@@ -70,6 +70,7 @@ type Circular struct {
 var c Circular = Circular{}
 var nilSlice []int
 var nilMap map[int]int
+var nilFunc func(int) error
 
 func init() {
 	c.C = &c
@@ -81,6 +82,7 @@ var (
 		{nilSlice, "[][green]int[reset]([cyan][bold]nil[reset])"},
 		{nilMap, "[green]map[int]int[reset]([cyan][bold]nil[reset])"},
 		{map[int]int{}, "[green]map[int]int[reset]{}"},
+		{nilFunc, "([green]func(int) error[reset])([cyan][bold]nil[reset])"},
 		{true, "[cyan][bold]true"},
 		{false, "[cyan][bold]false"},
 		{int(4), "[blue][bold]4"},
@@ -241,6 +243,24 @@ var (
 
 func TestFormat(t *testing.T) {
 	processTestCases(t, Default, testCases)
+}
+
+func TestNilFuncInsideStruct(t *testing.T) {
+	type holder struct {
+		Nil func()
+		Set func()
+	}
+
+	printer := New()
+	printer.SetColoringEnabled(false)
+	got := printer.Sprint(holder{Set: func() {}})
+	want := "pp.holder{\n" +
+		"  Nil: (func())(nil),\n" +
+		"  Set: func() {...},\n" +
+		"}"
+	if got != want {
+		t.Errorf("Sprint() =\n%s\nwant\n%s", got, want)
+	}
 }
 
 func TestNilMapInsideStruct(t *testing.T) {
