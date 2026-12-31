@@ -3,6 +3,7 @@ package pp
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"runtime"
 	"strings"
 	"testing"
@@ -304,4 +305,83 @@ func TestStructPrintingWithOmitEmpty(t *testing.T) {
 		})
 	}
 
+}
+
+func TestLineInfoPointsAtCaller(t *testing.T) {
+	out := new(bytes.Buffer)
+	defer func(w io.Writer, enabled bool) {
+		SetDefaultOutput(w)
+		WithLineInfo = enabled
+	}(GetDefaultOutput(), WithLineInfo)
+	SetDefaultOutput(out)
+	WithLineInfo = true
+	p := New()
+	p.SetOutput(out)
+	p.WithLineInfo = true
+	println := p.Println
+
+	// here() records the line above it, where the call under test is.
+	var got, want string
+	here := func() {
+		_, file, line, _ := runtime.Caller(1)
+		want = fmt.Sprintf("%s:%d\n", file, line-1)
+		got += out.String()
+		out.Reset()
+	}
+	check := func(name string) {
+		if !strings.Contains(got, want) {
+			t.Errorf("%s: want caller %q, got %q", name, want, got)
+		}
+		got = ""
+	}
+
+	Print(1)
+	here()
+	check("Print")
+	Println(1)
+	here()
+	check("Println")
+	Printf("%s", 1)
+	here()
+	check("Printf")
+	got = Sprint(1)
+	here()
+	check("Sprint")
+	got = Sprintf("%s", 1)
+	here()
+	check("Sprintf")
+	got = Sprintln(1)
+	here()
+	check("Sprintln")
+	Fprint(out, 1)
+	here()
+	check("Fprint")
+	Fprintf(out, "%s", 1)
+	here()
+	check("Fprintf")
+	Fprintln(out, 1)
+	here()
+	check("Fprintln")
+	got = Errorf("%s", 1).Error()
+	here()
+	check("Errorf")
+
+	Default.Println(1)
+	here()
+	check("Default.Println")
+	Default.Printf("%s", 1)
+	here()
+	check("Default.Printf")
+	p.Println(1)
+	here()
+	check("New().Println")
+	p.Printf("%s", 1)
+	here()
+	check("New().Printf")
+	got = p.Sprint(1)
+	here()
+	check("New().Sprint")
+	println(1)
+	here()
+	check("method value")
 }

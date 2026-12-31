@@ -16,7 +16,7 @@ import (
 // see also: color.go
 var (
 	// Default pretty printer. It's public so that you can modify config globally.
-	Default = newPrettyPrinter(3) // pp.* => PrettyPrinter.* => formatAll
+	Default = newPrettyPrinter()
 	// If the length of array or slice is larger than this,
 	// the buffer will be shorten as {...}.
 	BufferFoldThreshold = 1024
@@ -36,10 +36,7 @@ var (
 type PrettyPrinter struct {
 	// WithLineInfo adds file name and line information to output.
 	// Call this function with care, because getting stack has performance penalty.
-	WithLineInfo bool
-	// To support WithLineInfo, we need to know which frame we should look at.
-	// Thus callerLevel sets the number of frames it needs to skip.
-	callerLevel        int
+	WithLineInfo       bool
 	out                io.Writer
 	currentScheme      ColorScheme
 	outLock            sync.Mutex
@@ -56,13 +53,12 @@ type PrettyPrinter struct {
 
 // New creates a new PrettyPrinter that can be used to pretty print values
 func New() *PrettyPrinter {
-	return newPrettyPrinter(2) // PrettyPrinter.* => formatAll
+	return newPrettyPrinter()
 }
 
-func newPrettyPrinter(callerLevel int) *PrettyPrinter {
+func newPrettyPrinter() *PrettyPrinter {
 	return &PrettyPrinter{
 		WithLineInfo:    defaultWithLineInfo,
-		callerLevel:     callerLevel,
 		out:             defaultOut,
 		currentScheme:   defaultScheme,
 		maxDepth:        -1,
@@ -231,7 +227,7 @@ func (pp *PrettyPrinter) formatAllWithLineFlag(objects []interface{}) ([]interfa
 	}
 
 	if withLineInfo {
-		_, fn, line, _ := runtime.Caller(pp.callerLevel)
+		fn, line := callerOutsideFile()
 		results = append(results, fmt.Sprintf("%s:%d\n", fn, line))
 	}
 
@@ -239,6 +235,18 @@ func (pp *PrettyPrinter) formatAllWithLineFlag(objects []interface{}) ([]interfa
 		results = append(results, pp.format(object))
 	}
 	return results, withLineInfo
+}
+
+// callerOutsideFile returns the position of the closest caller outside this file.
+// Every exported function which prints is here, and they are not all equally deep.
+func callerOutsideFile() (string, int) {
+	_, self, _, _ := runtime.Caller(0)
+	for skip := 1; ; skip++ {
+		_, fn, line, ok := runtime.Caller(skip)
+		if !ok || fn != self {
+			return fn, line
+		}
+	}
 }
 
 // Print prints given arguments.

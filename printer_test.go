@@ -332,7 +332,7 @@ func TestThousands(t *testing.T) {
 		{float64(3000.14), "[magenta][bold]3,000.140000"},
 	}
 
-	thousandsPrinter := newPrettyPrinter(3)
+	thousandsPrinter := newPrettyPrinter()
 	thousandsPrinter.SetThousandsSeparator(true)
 	thousandsPrinter.SetDecimalUint(true)
 
