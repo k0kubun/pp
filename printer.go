@@ -114,6 +114,10 @@ func (p *printer) render() {
 	case reflect.Ptr:
 		p.printPtr()
 	case reflect.Func:
+		if p.value.IsNil() {
+			p.printf("(%s)(%s)", p.typeString(), p.nil())
+			return
+		}
 		p.printf("%s {...}", p.typeString())
 	case reflect.UnsafePointer:
 		p.printf("%s(%s)", p.typeString(), p.pointerAddr())
