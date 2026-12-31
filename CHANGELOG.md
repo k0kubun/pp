@@ -1,6 +1,15 @@
 # Changelog
 
-## [v3.5.7](https://github.com/k0kubun/pp/tree/v3.5.7)
+## [v3.5.8](https://github.com/k0kubun/pp/tree/v3.5.8)
+
+[Full Changelog](https://github.com/k0kubun/pp/compare/v3.5.7...v3.5.8)
+
+**Merged pull requests:**
+
+- Sort array and struct map keys by their contents [\#129](https://github.com/k0kubun/pp/pull/129) ([baimocn](https://github.com/baimocn))
+- fix: print the offset of times without a zone name [\#128](https://github.com/k0kubun/pp/pull/128) ([conorbronsdon](https://github.com/conorbronsdon))
+
+## [v3.5.7](https://github.com/k0kubun/pp/tree/v3.5.7) (2026-12-30)
 
 [Full Changelog](https://github.com/k0kubun/pp/compare/v3.5.6...v3.5.7)
 
