@@ -532,7 +532,9 @@ func (p *printer) raw() string {
 		}
 	case reflect.Float32, reflect.Float64:
 		return p.fmtOrLocalizedSprintf("%f", p.value.Float())
-	case reflect.Complex64, reflect.Complex128:
+	case reflect.Complex64:
+		return fmt.Sprintf("%#v", complex64(p.value.Complex()))
+	case reflect.Complex128:
 		return fmt.Sprintf("%#v", p.value.Complex())
 	default:
 		return fmt.Sprintf("%#v", p.value.Interface())
