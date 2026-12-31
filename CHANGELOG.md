@@ -1,6 +1,15 @@
 # Changelog
 
-## [v3.5.8](https://github.com/k0kubun/pp/tree/v3.5.8)
+## [v3.5.9](https://github.com/k0kubun/pp/tree/v3.5.9)
+
+[Full Changelog](https://github.com/k0kubun/pp/compare/v3.5.8...v3.5.9)
+
+**Merged pull requests:**
+
+- fix: report the caller position with WithLineInfo [\#130](https://github.com/k0kubun/pp/pull/130) ([kamalbuilds](https://github.com/kamalbuilds))
+- Print nil funcs as \(type\)\(nil\) [\#131](https://github.com/k0kubun/pp/pull/131) ([kamalbuilds](https://github.com/kamalbuilds))
+
+## [v3.5.8](https://github.com/k0kubun/pp/tree/v3.5.8) (2026-12-31)
 
 [Full Changelog](https://github.com/k0kubun/pp/compare/v3.5.7...v3.5.8)
 
