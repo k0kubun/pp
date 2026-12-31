@@ -2,8 +2,8 @@
 package pp
 
 import (
-	"fmt"
 	"reflect"
+	"strconv"
 )
 
 const (
@@ -115,11 +115,11 @@ func colorizeText(text string, color uint16) string {
 		modBold = "\033[1m"
 	}
 	if foreground > 0 {
-		modForeground = fmt.Sprintf("\033[%dm", foreground+ansiForegroundOffset)
+		modForeground = "\033[" + strconv.Itoa(int(foreground+ansiForegroundOffset)) + "m"
 	}
 	if background > 0 {
-		modBackground = fmt.Sprintf("\033[%dm", background+ansiBackgroundOffset)
+		modBackground = "\033[" + strconv.Itoa(int(background+ansiBackgroundOffset)) + "m"
 	}
 
-	return fmt.Sprintf("%s%s%s%s\033[0m", modForeground, modBackground, modBold, text)
+	return modForeground + modBackground + modBold + text + "\033[0m"
 }
