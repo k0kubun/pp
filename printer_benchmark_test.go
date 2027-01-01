@@ -46,3 +46,11 @@ func newBenchmarkNestedNode(depth int) *benchmarkNestedNode {
 	}
 	return node
 }
+
+func BenchmarkSprintScalars(b *testing.B) {
+	ids := []int{101, 204, 312, 485, 521, 612, 725, 868, 971, 1024, 1160, 1257, 1305, 1418, 1550, 1607}
+	b.ReportAllocs()
+	for b.Loop() {
+		benchmarkSprintOutput = Sprint(ids)
+	}
+}

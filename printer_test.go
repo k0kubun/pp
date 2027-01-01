@@ -101,6 +101,14 @@ var (
 		{complex64(complex(3, -4)), "[blue][bold](3-4i)"},
 		{complex128(complex(5, 6)), "[blue][bold](5+6i)"},
 		{"string", `[red][bold]"[reset][red]string[reset][red][bold]"`},
+		{
+			[]int{42, -7}, `
+			[][green]int[reset]{
+			  [blue][bold]42[reset],
+			  [blue][bold]-7[reset],
+			}
+			`,
+		},
 		{[]string{}, "[][green]string[reset]{}"},
 		{EmptyStruct{}, "pp.[green]EmptyStruct[reset]{}"},
 		{

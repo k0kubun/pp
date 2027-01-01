@@ -130,11 +130,22 @@ func (p *printer) render() {
 
 func (p *printer) renderValue(value reflect.Value) {
 	previousValue := p.value
+	p.value = value
+	// Scalars have no columns to align. String control characters are quoted.
+	switch value.Kind() {
+	case reflect.Bool, reflect.String,
+		reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr,
+		reflect.Float32, reflect.Float64, reflect.Complex64, reflect.Complex128:
+		p.render()
+		p.value = previousValue
+		return
+	}
+
 	parentWriter := p.tw
 	childWriter := new(tabwriter.Writer)
 	childWriter.Init(parentWriter, indentWidth, 0, 1, ' ', 0)
 
-	p.value = value
 	p.tw = childWriter
 	p.render()
 	childWriter.Flush()
