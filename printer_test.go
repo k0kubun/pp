@@ -100,6 +100,8 @@ var (
 		{float64(3.14), "[magenta][bold]3.140000"},
 		{complex64(complex(3, -4)), "[blue][bold](3-4i)"},
 		{complex128(complex(5, 6)), "[blue][bold](5+6i)"},
+		{complex64(0.1 - 0.2i), "[blue][bold](0.1-0.2i)"},
+		{complex128(0.1000000001 - 0.2000000002i), "[blue][bold](0.1000000001-0.2000000002i)"},
 		{"string", `[red][bold]"[reset][red]string[reset][red][bold]"`},
 		{
 			[]int{42, -7}, `
