@@ -1,6 +1,16 @@
 # Changelog
 
-## [v3.5.9](https://github.com/k0kubun/pp/tree/v3.5.9)
+## [v3.5.10](https://github.com/k0kubun/pp/tree/v3.5.10)
+
+[Full Changelog](https://github.com/k0kubun/pp/compare/v3.5.9...v3.5.10)
+
+**Merged pull requests:**
+
+- Format complex64 values at their original precision [\#134](https://github.com/k0kubun/pp/pull/134) ([MumuTW](https://github.com/MumuTW))
+- Use reflect.Value.IsZero to omit negative zero fields [\#133](https://github.com/k0kubun/pp/pull/133) ([yyyyt-png](https://github.com/yyyyt-png))
+- Render colored scalars without a child tab writer [\#132](https://github.com/k0kubun/pp/pull/132) ([CoolCoder54323](https://github.com/CoolCoder54323))
+
+## [v3.5.9](https://github.com/k0kubun/pp/tree/v3.5.9) (2026-12-31)
 
 [Full Changelog](https://github.com/k0kubun/pp/compare/v3.5.8...v3.5.9)
 
